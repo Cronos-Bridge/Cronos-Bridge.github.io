@@ -1,267 +1,287 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cronos Bridge — Send Assets from Ethereum to Cronos</title>
-  <meta name="description" content="The Cronos Bridge carries ETH, USDC and other tokens onto Cronos, the Crypto.com-linked EVM chain built on Cosmos SDK and Ethermint. Check fees, timing and CRO gas before you sign.">
-  <link rel="canonical" href="https://cronos-bridge.github.io/">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Cronos Bridge">
-  <meta property="og:description" content="The Cronos Bridge carries ETH, USDC and other tokens onto Cronos, the Crypto.com-linked EVM chain built on Cosmos SDK and Ethermint. Check fees, timing and CRO gas before you sign.">
-  <meta property="og:url" content="https://cronos-bridge.github.io/">
-  <meta property="og:image" content="https://cronos-bridge.github.io/og.png">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Cronos Bridge">
-  <meta name="twitter:description" content="The Cronos Bridge carries ETH, USDC and other tokens onto Cronos, the Crypto.com-linked EVM chain built on Cosmos SDK and Ethermint. Check fees, timing and CRO gas before you sign.">
-  <meta name="twitter:image" content="https://cronos-bridge.github.io/og.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://cronos-bridge.github.io/#website", "url": "https://cronos-bridge.github.io/", "name": "Cronos Bridge — Send Assets from Ethereum to Cronos"}, {"@type": "WebPage", "@id": "https://cronos-bridge.github.io/#webpage", "url": "https://cronos-bridge.github.io/", "name": "Cronos Bridge — Send Assets from Ethereum to Cronos", "isPartOf": {"@id": "https://cronos-bridge.github.io/#website"}, "description": "The Cronos Bridge carries ETH, USDC and other tokens onto Cronos, the Crypto.com-linked EVM chain built on Cosmos SDK and Ethermint. Check fees, timing and CRO gas before you sign.", "datePublished": "2026-11-01", "dateModified": "2026-11-01"}, {"@type": "SoftwareApplication", "name": "Cronos Bridge", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://cronos-bridge.github.io/"}, {"@type": "ListItem", "position": 2, "name": "Bridges"}, {"@type": "ListItem", "position": 3, "name": "Cronos Bridge"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does a Cronos Bridge actually do?", "acceptedAnswer": {"@type": "Answer", "text": "A Cronos Bridge locks your asset on Ethereum and mints the matching balance on Cronos, then reverses that process — burn on Cronos, release on Ethereum — whenever you send value back the other way."}}, {"@type": "Question", "name": "Why does Cronos use CRO instead of ETH for gas?", "acceptedAnswer": {"@type": "Answer", "text": "Cronos is its own chain with its own fee market, built on Cosmos SDK and Ethermint rather than on Ethereum's client software, so its gas token is CRO. Keep a small CRO balance ready after any deposit so your next transaction does not stall."}}, {"@type": "Question", "name": "How long does a Cronos Bridge deposit take?", "acceptedAnswer": {"@type": "Answer", "text": "Most deposits reach Cronos within a few minutes of Ethereum confirming the transaction. A congested Ethereum mainnet can extend that wait, since confirmation speed there is the limiting factor, not anything on Cronos."}}, {"@type": "Question", "name": "Why is withdrawing from Cronos slower than depositing?", "acceptedAnswer": {"@type": "Answer", "text": "A deposit only needs Ethereum to confirm one transaction. A withdrawal has to clear an exit process before Ethereum will release the funds, which naturally takes longer than the deposit side."}}, {"@type": "Question", "name": "What does a Cronos Bridge transfer cost?", "acceptedAnswer": {"@type": "Answer", "text": "You pay Ethereum gas plus a small protocol fee to deposit, and CRO gas for anything you do on Cronos afterward. Compare routes by the amount that actually lands after those costs, not the headline rate."}}, {"@type": "Question", "name": "Is Cronos the same network as Crypto.com's exchange?", "acceptedAnswer": {"@type": "Answer", "text": "No. Cronos is an open EVM chain that grew out of the Crypto.com ecosystem and keeps close ties to it, but it runs independently and any wallet or contract can use it without an exchange account."}}, {"@type": "Question", "name": "Can I send assets back from Cronos to Ethereum?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Start the withdrawal on Cronos, wait out the exit period, then claim the funds on Ethereum. Third-party liquidity bridges offer a faster alternative for the return trip, at the cost of their own fee and trust assumptions."}}]}]}</script>
-  <style>
-    :root{--bg:#0A0E13;--surface:#141B24;--text:#E9EFF6;--muted:#8895A6;--accent:#5BA3FF;--accent-ink:#04121F;--radius:14px;--display:"Space Grotesk";--body:"Inter"}
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 2rem; }
-    body { margin: 0; background: var(--bg); color: var(--text); font: 400 1rem/1.7 var(--body); -webkit-font-smoothing: antialiased; }
-    a { color: var(--accent); text-underline-offset: .22em; }
-    a:hover { text-decoration-thickness: .12em; }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 5px; }
-    ::selection { background: var(--accent); color: var(--accent-ink); }
-    h1, h2, h3, h4, h5, h6 { font-family: var(--display); line-height: 1.15; text-wrap: balance; }
-    p, h1, h2, h3 { margin-top: 0; }
-    img, svg { max-width: 100%; vertical-align: middle; }
-    .ca0f5f4 { width: min(1180px, calc(100% - 3rem)); margin-inline: auto; }
-    .c920089 { position: absolute; z-index: 5; top: .5rem; left: 1rem; padding: .7rem 1rem; background: var(--surface); transform: translateY(-180%); border-radius: var(--radius); }
-    .c920089:focus { transform: translateY(0); }
-    .c96e8e8 { border-bottom: 1px solid color-mix(in srgb,var(--text) 10%,transparent); }
-    .c1f9432 { min-height: 88px; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
-    .cce116a { display: inline-flex; align-items: center; gap: .7rem; color: var(--text); font: 650 1.12rem/1.2 var(--display); text-decoration: none; }
-    .c48eb6c { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: calc(var(--radius) * .6); background: var(--accent); color: var(--accent-ink); }
-    .c21d286 { width: 1.2rem; height: 1.2rem; fill: none; stroke: var(--accent-ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
-    .c9d1919 { display: flex; align-items: center; gap: 1.8rem; }
-    .c9d1919 > a { font-size: .88rem; font-weight: 600; text-decoration: none; }
-    .c9d1919 > a:not(.cf49c7e) { color: var(--muted); }
-    .cf49c7e { display: inline-flex; align-items: center; justify-content: center; gap: .8rem; min-height: 52px; padding: .85rem 1.4rem; border: 1px solid color-mix(in srgb,var(--accent-ink) 12%,transparent); border-radius: var(--radius); background: linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 88%,var(--text))); color: var(--accent-ink); font: 650 .95rem/1.3 var(--body); text-decoration: none; box-shadow: 0 6px 18px color-mix(in srgb,var(--accent) 17%,transparent); transition: transform .18s ease, box-shadow .18s ease; }
-    .cf49c7e:hover { transform: translateY(-2px); box-shadow: 0 9px 24px color-mix(in srgb,var(--accent) 25%,transparent); }
-    .c1f9432 .cf49c7e { min-height: 42px; padding: .65rem 1rem; }
-    .cba6e73 { padding-block: 1rem 0; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
-    .caf67b3 { color: var(--muted); }
-    .caf67b3 a, a.caf67b3 { color: var(--muted); text-decoration: none; }
-    .caf67b3 a:hover, a.caf67b3:hover { color: var(--accent); text-decoration: underline; }
-    .caf67b3 ol, .caf67b3 ul { display: flex; flex-wrap: wrap; gap: .5rem 1rem; padding: 0; margin: 0; list-style: none; }
-    .c22207b { display: grid; grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); gap: clamp(2rem,5vw,4.5rem); align-items: start; padding-block: 1.5rem 3rem; }
-    .c74879d { display: inline-flex; align-items: center; gap: .55rem; margin-bottom: 1.3rem; color: var(--accent); font-size: .86rem; font-weight: 600; }
-    .c74879d::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb,var(--accent) 9%,transparent); }
-    h1 { margin-bottom: 1.4rem; font-size: clamp(2.5rem,4.7vw,4.35rem); font-weight: 600; letter-spacing: -.055em; overflow-wrap: anywhere; }
-    h1 em { color: var(--accent); font-style: normal; }
-    .c05f0cf { max-width: 48ch; margin-bottom: 2rem; color: var(--muted); font-size: 1.08rem; line-height: 1.8; }
-    .c739968 { position: relative; min-width: 0; padding: clamp(1.1rem,2.4vw,1.5rem); border: 1px solid color-mix(in srgb,var(--accent) 20%,var(--surface)); border-radius: calc(var(--radius) * 1.6); background: linear-gradient(155deg,color-mix(in srgb,var(--accent) 7%,var(--surface)),var(--surface) 40%); box-shadow: 0 24px 64px color-mix(in srgb,var(--text) 9%,transparent),0 4px 12px color-mix(in srgb,var(--accent) 6%,transparent); }
-    .c5c1272 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem; margin-bottom: 1rem; }
-    .c5c1272 h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.035em; }
-    .c44cff1 { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .65rem; border: 1px solid color-mix(in srgb,var(--accent) 16%,transparent); border-radius: 999px; background: color-mix(in srgb,var(--accent) 8%,var(--surface)); color: var(--accent); font-size: .72rem; font-weight: 600; }
-    .c44cff1::before { content: ""; width: .35rem; height: .35rem; border-radius: 50%; background: var(--accent); }
-    .ceb0e23 { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: .8rem; padding: .8rem; margin-bottom: 1rem; border: 1px solid color-mix(in srgb,var(--text) 9%,transparent); border-radius: var(--radius); background: var(--surface); }
-    .c4326ce { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: .45rem; }
-    .c4326ce:last-child { align-items: flex-end; }
-    .ceeb0d9, .ce49740 { color: var(--muted); font-size: .78rem; font-weight: 500; }
-    .c8b4280 { display: flex; align-items: center; min-height: 36px; max-width: 100%; overflow-wrap: anywhere; font: 600 1rem/1.3 var(--display); }
-    .c8b4280 img, .c8b4280 svg { max-height: 36px; width: auto; max-width: 100%; object-fit: contain; }
-    .c0e0be0 { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: color-mix(in srgb,var(--accent) 9%,var(--surface)); }
-    .c0e0be0 .c21d286 { stroke: var(--accent); }
-    .ce49740 { display: block; margin-bottom: .5rem; color: var(--text); }
-    .c81ecb0 { display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; border: 1px solid color-mix(in srgb,var(--text) 18%,transparent); border-radius: var(--radius); background: var(--bg); transition: border-color .18s ease; }
-    .c81ecb0:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent); }
-    .c81ecb0 input { width: 100%; min-width: 0; padding: .2rem 0; border: 0; background: var(--bg); color: var(--text); font: 550 1.6rem/1.2 var(--display); font-variant-numeric: tabular-nums; }
-    .c81ecb0 input:focus { outline: 0; }
-    .c1382e1 { color: var(--muted); font-size: .8rem; }
-    .c8e14f0 { margin: .45rem 0 .85rem; color: var(--muted); font-size: .74rem; }
-    .c296115 { margin: .5rem 0; color: var(--text); font-size: .8rem; font-weight: 600; }
-    [hidden] { display: none !important; }
-    .c1d78d1 { padding: 1rem; border-radius: var(--radius); background: linear-gradient(120deg,color-mix(in srgb,var(--accent) 12%,var(--surface)),color-mix(in srgb,var(--accent) 4%,var(--surface))); }
-    .ccd7c61 { margin-bottom: .25rem; color: var(--muted); font-size: .8rem; }
-    .c941038 { display: block; color: var(--text); font: 600 clamp(1.7rem,3vw,2.5rem)/1.3 var(--display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-    .c941038 small { color: var(--muted); font: 400 .8rem/1.4 var(--body); letter-spacing: 0; }
-    .c1d78d1 dl { display: grid; gap: .5rem; margin: .8rem 0 0; padding-top: .8rem; border-top: 1px solid color-mix(in srgb,var(--accent) 15%,transparent); font-size: .8rem; }
-    .c1d78d1 dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem 1rem; }
-    .c1d78d1 dt { color: var(--muted); }
-    .c1d78d1 dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
-    .ccda8e0 { margin-block: .7rem; color: var(--muted); font-size: .75rem; }
-    .ccda8e0 summary { width: fit-content; color: var(--text); cursor: pointer; }
-    .ccda8e0 p { margin: .65rem 0 0; }
-    .c739968 > .cf49c7e { width: 100%; }
-    .cedb4bd { padding: 2rem; border: 1px solid color-mix(in srgb,var(--text) 10%,transparent); border-radius: calc(var(--radius) * 1.3); background: var(--surface); }
-    .cf076e5 { margin-bottom: 1.3rem; font-size: 1.65rem; font-weight: 550; letter-spacing: -.035em; }
-    .c2bff2b { max-width: 100%; overflow-x: auto; }
-    .c2dd9a3 { width: 100%; border-collapse: collapse; text-align: left; font-size: .92rem; }
-    .c2dd9a3 caption { padding-bottom: 1rem; text-align: left; color: var(--muted); }
-    .c2dd9a3 th, .c2dd9a3 td { padding: 1rem 1.1rem; border-bottom: 1px solid color-mix(in srgb,var(--text) 9%,transparent); vertical-align: top; overflow-wrap: anywhere; }
-    .c2dd9a3 th { color: var(--muted); font-weight: 500; }
-    .c2dd9a3 thead { background: color-mix(in srgb,var(--accent) 5%,var(--surface)); }
-    .c2dd9a3 tbody tr:last-child > * { border-bottom: 0; }
-    .ced0dfb { max-width: 820px; padding-block: 4rem 2rem; }
-    .c937f72 { margin-bottom: 3.3rem; }
-    .c0b9929 { margin: 0 0 1.1rem; font: 550 clamp(1.6rem,3vw,2.2rem)/1.2 var(--display); letter-spacing: -.035em; }
-    .c3c50e7 { color: var(--muted); line-height: 1.85; overflow-wrap: anywhere; }
-    .c3c50e7 p { margin-bottom: 1.2rem; }
-    .c3c50e7 strong, .c3c50e7 h3, .c3c50e7 h4 { color: var(--text); }
-    .c3c50e7 ul, .c3c50e7 ol { padding-left: 1.3rem; }
-    .c3c50e7 li { padding-left: .3rem; margin-block: .55rem; }
-    .c3c50e7 li::marker { color: var(--accent); }
-    .c3c50e7 blockquote { margin: 1.5rem 0; padding: 1rem 1.4rem; border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; background: var(--surface); color: var(--text); }
-    .c3c50e7 img { height: auto; border-radius: var(--radius); }
-    .c3c50e7 pre { overflow-x: auto; padding: 1rem; border-radius: var(--radius); background: var(--surface); }
-    .c3c50e7 code, .c3c50e7 pre { font-family: var(--body); }
-    .c306631 { margin-block: .8rem; border: 1px solid color-mix(in srgb,var(--text) 11%,transparent); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
-    .ce19caa { position: relative; padding: 1.3rem 3.5rem 1.3rem 1.4rem; list-style: none; cursor: pointer; color: var(--text); font: 550 1.04rem/1.5 var(--display); }
-    .ce19caa::-webkit-details-marker { display: none; }
-    .ce19caa::after { content: "+"; position: absolute; right: 1.4rem; top: 1.2rem; color: var(--accent); font-size: 1.3rem; }
-    details[open] > .ce19caa::after { content: "−"; }
-    .c306631[open] { border-color: color-mix(in srgb,var(--accent) 35%,var(--surface)); }
-    .ce19caa:focus-visible { outline-offset: -5px; }
-    .cd2d0d1 { padding: 0 1.4rem 1.4rem; color: var(--muted); overflow-wrap: anywhere; }
-    .cd2d0d1 > :last-child { margin-bottom: 0; }
-    .c1b33b6 { max-width: 820px; padding-block: 1.5rem 3.5rem; border-top: 1px solid color-mix(in srgb,var(--text) 12%,transparent); }
-    .c1b33b6 .cf076e5 { font-size: 1.25rem; }
-    .ce52480 { margin: 0; padding-left: 1.25rem; color: var(--muted); font-size: .88rem; }
-    .c2f6e91 { padding-block: .4rem; padding-left: .25rem; overflow-wrap: anywhere; }
-    .c2f6e91 a, a.c2f6e91 { color: var(--text); text-decoration-color: color-mix(in srgb,var(--accent) 45%,transparent); }
-    .c2f6e91 a:hover, a.c2f6e91:hover { color: var(--accent); }
-    .c56629e { border-top: 1px solid color-mix(in srgb,var(--text) 10%,transparent); }
-    .cd7552d { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; min-height: 96px; padding-block: 1.5rem; color: var(--muted); font-size: .8rem; }
-    .cd7552d p { margin: 0; }
-    .cd7552d a { color: var(--muted); }
-    @media (max-width: 850px) { .c22207b { grid-template-columns: minmax(0,1fr); gap: 2.5rem; padding-block: 2.5rem 3.5rem; } .c83a5ca { max-width: 650px; } .c739968 { width: 100%; max-width: 600px; justify-self: center; } h1 { font-size: clamp(2.5rem,7vw,4rem); } .c05f0cf { max-width: 60ch; } }
-    @media (max-width: 540px) { .ca0f5f4 { width: calc(100% - 2rem); } .c1f9432 { min-height: 76px; gap: .7rem; } .cce116a { font-size: .95rem; gap: .45rem; } .c48eb6c { width: 2rem; height: 2rem; } .c9d1919 { gap: .6rem; } .c9d1919 > a:not(.cf49c7e) { display: none; } .c1f9432 .cf49c7e { padding-inline: .85rem; font-size: .8rem; } .cedb4bd { padding: 1.25rem; } .c2dd9a3 th, .c2dd9a3 td { padding: .8rem .55rem; } .c83a5ca > .cf49c7e { width: 100%; } .ced0dfb { padding-top: 2.8rem; } .cd7552d { align-items: flex-start; flex-direction: column; } }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .cf49c7e, .c81ecb0 { transition: none; } .cf49c7e:hover { transform: none; } }
-  </style>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cronos Bridge — Move Assets to the Cronos Chain</title>
+<meta name="description" content="Cronos Bridge: move tokens from Ethereum and other chains to Cronos, the EVM chain in the Crypto.com ecosystem, from your own wallet. Non-custodial, gas in CRO.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#f6f5f4">
+<link rel="canonical" href="https://cronos-bridge.github.io/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Cronos Bridge"><meta property="og:title" content="Cronos Bridge — Move Assets to the Cronos Chain"><meta property="og:description" content="Cronos Bridge: move tokens from Ethereum and other chains to Cronos, the EVM chain in the Crypto.com ecosystem, from your own wallet. Non-custodial, gas in CRO."><meta property="og:url" content="https://cronos-bridge.github.io/"><meta property="og:image" content="https://cronos-bridge.github.io/og-image.png">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Cronos Bridge — Move Assets to the Cronos Chain"><meta name="twitter:description" content="Cronos Bridge: move tokens from Ethereum and other chains to Cronos, the EVM chain in the Crypto.com ecosystem, from your own wallet. Non-custodial, gas in CRO."><meta name="twitter:image" content="https://cronos-bridge.github.io/og-image.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://cronos-bridge.github.io/#organization","name":"Cronos Bridge","url":"https://cronos-bridge.github.io/","description":"Cronos Bridge: move tokens from Ethereum and other chains to Cronos, the EVM chain in the Crypto.com ecosystem, from your own wallet. Non-custodial, gas in CRO.","logo":{"@type":"ImageObject","@id":"https://cronos-bridge.github.io/#logo","url":"https://cronos-bridge.github.io/icon.svg","caption":"Cronos Bridge"}},{"@type":"WebSite","@id":"https://cronos-bridge.github.io/#website","url":"https://cronos-bridge.github.io/","publisher":{"@id":"https://cronos-bridge.github.io/#organization"},"name":"Cronos Bridge"},{"@type":"WebPage","@id":"https://cronos-bridge.github.io/#webpage","url":"https://cronos-bridge.github.io/","publisher":{"@id":"https://cronos-bridge.github.io/#organization"},"name":"Cronos Bridge — Move Assets to the Cronos Chain","isPartOf":{"@id":"https://cronos-bridge.github.io/#website"},"mainEntity":{"@id":"https://cronos-bridge.github.io/#app"},"breadcrumb":{"@id":"https://cronos-bridge.github.io/#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://cronos-bridge.github.io/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://cronos-bridge.github.io/"},{"@type":"ListItem","position":2,"name":"Cronos Bridge","item":"https://cronos-bridge.github.io/"}]},{"@type":"WebApplication","@id":"https://cronos-bridge.github.io/#app","url":"https://cronos-bridge.github.io/","publisher":{"@id":"https://cronos-bridge.github.io/#organization"},"name":"Cronos Bridge","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Cronos Bridge: move tokens from Ethereum and other chains to Cronos, the EVM chain in the Crypto.com ecosystem, from your own wallet. Non-custodial, gas in CRO.","isPartOf":{"@id":"https://cronos-bridge.github.io/#website"}},{"@type":"FAQPage","@id":"https://cronos-bridge.github.io/#faq","isPartOf":{"@id":"https://cronos-bridge.github.io/#webpage"},"about":{"@id":"https://cronos-bridge.github.io/#app"},"name":"Cronos Bridge FAQ","mainEntity":[{"@type":"Question","name":"What is the Cronos Bridge?","acceptedAnswer":{"@type":"Answer","text":"It is a way to move tokens to Cronos from Ethereum and other chains. This page is an independent, non-custodial interface that shows routes and lets you sign the transfer from your own wallet."}},{"@type":"Question","name":"What is Cronos?","acceptedAnswer":{"@type":"Answer","text":"Cronos is an EVM-compatible chain in the Crypto.com ecosystem, built with the Cosmos SDK. It runs Ethereum-style smart contracts and wallets and can also connect to Cosmos chains through IBC."}},{"@type":"Question","name":"Which token pays for gas on Cronos?","acceptedAnswer":{"@type":"Answer","text":"Gas on Cronos is paid in CRO. Keep a small CRO balance in your wallet, or you may be unable to swap or move the tokens you bridged."}},{"@type":"Question","name":"What is the difference between a canonical and a liquidity bridge?","acceptedAnswer":{"@type":"Answer","text":"A canonical route moves your asset through a protocol-level mechanism such as IBC or lock-and-mint. A liquidity bridge pays you from a pool on the destination chain. They differ in the token you receive, the speed and the contracts you rely on."}},{"@type":"Question","name":"How long does a transfer take?","acceptedAnswer":{"@type":"Answer","text":"It depends on the route and on how busy the source chain is. Liquidity routes tend to be faster, while canonical routes may wait for more confirmations. The status view shows progress for your transfer."}},{"@type":"Question","name":"Does this site hold my funds or keys?","acceptedAnswer":{"@type":"Answer","text":"No. You connect your own wallet and sign every transaction yourself. The site never takes custody of your assets and cannot move them without your signature."}}]}]}
+</script>
+<style>
+@font-face{font-family:'Inter';src:url('assets/inter.woff2') format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:'Space Grotesk';src:url('assets/space-grotesk.woff2') format('woff2');font-weight:500 700;font-display:swap}
+:root{
+ --bg:#f6f5f4;--card:#fff;--ink:#17181c;--muted:#737b88;--faint:#aeb4bf;
+ --line:#ecebe9;--line-2:#e3e1de;--panel:#f8f7f6;--panel-2:#efedeb;
+ --accent:#002d74;--accent-hover:#002866;--accent-ink:#002257;--accent-soft:#dbe2ec;--accent-on:#ffffff;--promo:#e6eaf1;--text-2:#4b5563;
+ --shadow:0 1px 2px rgba(13,17,28,.04),0 24px 56px -40px rgba(13,17,28,.24);--pico-bg:#fff;--pico-ring:rgba(13,17,28,.06);
+ --ease:cubic-bezier(.2,.7,.2,1);
+ --head:"Space Grotesk","Arial",sans-serif;--body:"Inter","Arial",sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;color:var(--ink);font:15px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:none;-webkit-mask-image:linear-gradient(#000 0,rgba(0,0,0,.35) 60%,transparent 100%);mask-image:linear-gradient(#000 0,rgba(0,0,0,.35) 60%,transparent 100%)}
+a{color:inherit;text-decoration:none}button{font-family:inherit;cursor:pointer;background:none;border:0;color:inherit}
+img{display:block;max-width:100%}
+h1,h2,h3{margin:0;font-family:var(--head);font-weight:500;letter-spacing:-.01em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+
+.nav{display:flex;align-items:center;gap:24px;padding:16px 24px;max-width:1280px;margin:0 auto;width:100%}
+.brand{display:inline-flex;align-items:center;gap:8px;font-family:var(--head);font-weight:500;font-size:20px;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;flex:0 0 auto}
+.brand img{width:28px;height:28px}
+.nlinks{display:flex;align-items:center;gap:20px}
+.nlinks a{font-size:14px;font-weight:500;color:var(--muted);white-space:nowrap;transition:color .16s var(--ease)}
+.nlinks a:hover{color:var(--ink)}
+.spacer{flex:1}
+main{flex:1}
+.chain{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:10px;background:var(--panel-2);font-weight:500;font-size:14px;color:var(--ink);transition:background-color .16s var(--ease);flex:0 0 auto;white-space:nowrap}
+.chain img{width:20px;height:20px;border-radius:50%}
+.chain:hover{background:var(--line-2)}
+.chain .cv{width:12px;height:12px;color:var(--muted)}
+.connect{display:inline-flex;align-items:center;height:40px;padding:0 16px;border-radius:10px;background:var(--card);border:1px solid var(--line-2);color:var(--ink);font-weight:500;font-size:14px;transition:background-color .16s var(--ease),border-color .16s var(--ease);flex:0 0 auto;white-space:nowrap}
+.connect:hover{border-color:var(--faint);background:var(--panel)}
+
+.hero{display:flex;flex-direction:column;align-items:center;padding:32px 20px 48px}
+h1{font-size:clamp(36px,4.6vw,48px);line-height:1.08;letter-spacing:-.025em;text-align:center;color:var(--ink);margin:0 0 32px}
+
+.card{width:min(600px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}
+.tabs{display:flex;align-items:center;gap:4px;padding:20px 20px 16px}
+.tab{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:10px;font-weight:500;font-size:14px;color:var(--muted);transition:background-color .16s var(--ease),color .16s var(--ease)}
+.tab:hover{background:var(--panel-2);color:var(--ink)}
+.tab.on{background:var(--accent-soft);color:var(--accent-ink)}
+.tabs .sp{flex:1}
+.tabs .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--muted);transition:background-color .16s var(--ease),color .16s var(--ease)}
+.tabs .ic:hover{background:var(--panel-2);color:var(--ink)}
+.tabs .ic svg{width:18px;height:18px}
+
+.promo{margin:0 20px;padding:32px;border-radius:12px;background:var(--promo);display:flex;align-items:center;gap:20px}
+.promo-txt{flex:1;min-width:0}
+.promo-h{font-family:var(--head);font-weight:500;font-size:clamp(22px,3.4vw,28px);line-height:1.2;letter-spacing:-.015em;color:var(--ink);margin:0 0 8px;text-wrap:balance}
+.promo-sub{font-size:15px;line-height:1.6;color:var(--text-2);margin:0;max-width:34ch}
+.promo-grid{flex:0 0 auto;display:grid;grid-template-columns:repeat(2,auto);gap:16px}
+.pico{width:52px;height:52px;border-radius:50%;background:var(--pico-bg);box-shadow:0 0 0 1px var(--pico-ring);display:grid;place-items:center;overflow:hidden}
+.pico img{width:100%;height:100%;object-fit:contain;display:block}
+.promo-flow{flex-direction:column;align-items:stretch;gap:24px}
+.promo-flow .promo-sub{max-width:44ch}
+.flow{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.flow li{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.flow li+li::before{content:"";position:absolute;top:22px;right:calc(50% + 30px);width:calc(100% - 52px);height:1px;background:var(--line-2)}
+.fi{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--pico-bg);box-shadow:0 0 0 1px var(--pico-ring);color:var(--accent-ink)}
+.fi img{width:100%;height:100%;display:block}
+.fi svg{width:20px;height:20px}
+.fi.on{background:var(--accent);color:var(--accent-on);box-shadow:none}
+.flow b{margin-top:4px;font-weight:500;font-size:14px;color:var(--ink)}
+.flow small{font-size:13px;line-height:1.4;color:var(--muted)}
+.cta-wrap{padding:20px}
+.cta{width:100%;height:60px;border-radius:12px;background:var(--accent);color:var(--accent-on);font-weight:500;font-size:16px;transition:background-color .16s var(--ease),transform .12s var(--ease)}
+.cta:hover{background:var(--accent-hover)}
+.cta:active{transform:scale(.99)}
+@media(max-width:470px){.promo{flex-direction:column;align-items:flex-start}.promo-grid{grid-template-columns:repeat(4,auto)}.promo-sub{max-width:none}}
+
+.learn{max-width:720px;margin:48px auto 0;width:100%;padding:0 24px 72px}
+.learn-h{font-size:14px;font-weight:500;color:var(--muted);text-align:center;margin:0 0 12px}
+.lrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:flex-start}
+.lcard{flex:0 0 auto;background:transparent;border:1px solid var(--line-2);border-radius:10px;transition:background-color .16s var(--ease),border-color .16s var(--ease)}
+.lcard>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;font-weight:500;font-size:14px;color:var(--text-2)}
+.lcard>summary::-webkit-details-marker{display:none}
+.lcard:hover{border-color:var(--faint);background:var(--card)}.lcard:hover>summary{color:var(--ink)}
+.lcard .chev{width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:rotate(45deg);margin-top:-4px;flex-shrink:0;transition:transform .16s var(--ease)}
+.lcard[open]{order:9;flex:0 0 100%;min-width:0;background:var(--card);border-color:var(--line-2);border-radius:16px;margin-top:8px}
+.lcard[open]>summary{height:auto;padding:20px 24px 0;color:var(--muted);font-size:13px}
+.lcard[open] .chev{transform:rotate(225deg);margin-top:4px}
+.lbody{padding:4px 24px 24px;max-width:660px}
+.lbody h2{font-size:22px;line-height:1.3;color:var(--ink);margin:8px 0 4px}
+.lbody h3{font-size:15px;line-height:1.4;color:var(--ink);margin:20px 0 4px}
+.lbody p{margin:0;font-size:15px;line-height:1.7;color:var(--text-2)}
+.lbody p+p{margin-top:8px}
+.lbody ul,.lbody ol{margin:8px 0 0;padding-left:20px}
+.lbody li{font-size:15px;line-height:1.7;color:var(--text-2);margin-bottom:4px}
+.lbody a{color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
+.lbody strong,.lbody b{color:var(--ink);font-weight:500}
+.lbody .tbl{overflow-x:auto;margin:16px 0 4px}
+.lbody table{width:100%;min-width:420px;border-collapse:collapse;font-size:14px}
+.lbody caption{text-align:left;color:var(--muted);font-size:13px;margin-bottom:8px}
+.lbody th,.lbody td{text-align:left;padding:8px 12px;border:1px solid var(--line-2);vertical-align:top;line-height:1.45}
+.lbody thead th{background:var(--panel);color:var(--ink);font-weight:500}
+.lbody tbody th{background:var(--panel);color:var(--muted);white-space:nowrap;font-weight:500}
+.lbody td{color:var(--text-2)}
+.lfaq h3{margin-top:16px;font-size:16px}
+
+footer{border-top:1px solid var(--line-2);background:var(--card)}
+.foot{max-width:1280px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:20px 24px 24px;color:var(--muted);font-size:13px}
+.foot a{color:var(--muted);transition:color .16s var(--ease)}.foot a:hover{color:var(--ink)}.foot .sep{color:var(--faint)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 16px;font-size:13px;box-shadow:0 16px 40px -16px rgba(13,17,28,.5);z-index:60;opacity:0;visibility:hidden;transition:opacity .2s var(--ease),transform .2s var(--ease),visibility .2s;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+@media(max-width:1120px){.nlinks{display:none}}
+@media(max-width:720px){.chain span{display:none}.chain{padding:0 8px;gap:4px}}
+@media(max-width:560px){
+  .nav{padding:12px 16px;gap:8px}
+  .brand{font-size:16px}
+  .brand img{width:24px;height:24px}
+  .chain{height:36px;padding:0 8px;gap:4px}
+  .chain span{display:none}
+  .connect{height:36px;padding:0 12px;font-size:13px}
+  .hero{padding:24px 16px 40px}
+  .tabs{padding:16px 16px 12px}.promo{margin:0 16px;padding:24px}.cta-wrap{padding:16px}.cta{height:56px}
+  .learn{margin-top:40px;padding:0 16px 56px}
+}
+</style>
+<link rel="prerender" href="/dashboard/">
+<link rel="prefetch" href="/dashboard/" as="document">
+<link rel="preload" href="/dashboard/" as="document">
 </head>
 <body>
-  <a class="c920089" href="#content">Skip to content</a>
-  <header class="c96e8e8">
-    <nav class="c1f9432 ca0f5f4" aria-label="Primary navigation">
-      <a class="cce116a" href="#top" aria-label="Transfer guide, top of page">
-        <span class="c48eb6c" aria-hidden="true"><svg class="c21d286" viewBox="0 0 24 24"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg></span>
-        Transfer guide
-      </a>
-      <div class="c9d1919">
-        <a href="#facts">Key facts</a>
-        <a href="#sources">Sources</a>
-        <a class="cf49c7e" href="dashboard/">Bridge</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-cv" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 6 5 5 5-5"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="7" rx="5" ry="2.5"/><path d="M4 7v4c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5V7"/><path d="M10 15.5c.6 1.2 2.6 2 5 2 2.8 0 5-1.1 5-2.5v-4c0-1.4-2.2-2.5-5-2.5"/><path d="M20 15v4c0 1.4-2.2 2.5-5 2.5s-5-1.1-5-2.5v-2"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><path d="M12 14.5v2"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s-6 6.4-6 10.5a6 6 0 0 0 12 0c0-4.1-6-10.5-6-10.5z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="7" rx="2"/><rect x="4" y="13" width="16" height="7" rx="2"/><path d="M8 7.5h.01M8 16.5h.01"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.5-2-3.4-2.3 1a7.6 7.6 0 0 0-1.7-1L15 2.5h-4l-.4 2.6c-.6.3-1.2.6-1.7 1l-2.3-1-2 3.4L4.6 11a7.8 7.8 0 0 0 0 2l-2 1.5 2 3.4 2.3-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.3 1 2-3.4z"/></symbol>
+</defs></svg>
+
+<header class="nav">
+  <a class="brand" href="index.html" aria-label="Cronos Bridge home"><img src="icon.svg" alt=""><span>Cronos Bridge</span></a>
+  <nav class="nlinks" aria-label="Primary">
+    <a href="#overview">What it does</a>
+    <a href="#compare">Bridge types</a>
+    <a href="#how">How to bridge</a>
+    <a href="#fees">Fees &amp; gas</a>
+    <a href="#security">Security</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+  <span class="spacer"></span>
+  <a class="chain" href="/dashboard/" style="text-decoration:none"><img src="assets/coin-cronos-bridge.svg" alt=""><span>Cronos</span><svg class="cv" aria-hidden="true"><use href="#i-cv"/></svg></a>
+  <a class="connect" href="/dashboard/" style="text-decoration:none">Connect wallet</a>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Cronos Bridge</h1>
+
+    <section class="card" aria-label="Cronos Bridge">
+      <div class="tabs">
+        <button class="tab on" type="button">Bridge</button>
+        <button class="tab" type="button">Status</button>
+        <span class="sp"></span>
+        <button class="ic gear" type="button" aria-label="Settings" data-toast="Settings are disabled in this demo."><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
       </div>
-    </nav>
-  </header>
-  <div class="ca0f5f4" id="top">
-    <div class="cba6e73"><nav class="caf67b3" aria-label="Breadcrumb"><a href="dashboard/">Home</a> <span>/</span> <span>Bridges</span> <span>/</span> <span>Cronos Bridge</span></nav></div>
-    <section class="c22207b" aria-labelledby="hero-title">
-      <div class="c83a5ca">
-        <p class="c74879d">Plan your transfer</p>
-        <h1 id="hero-title">Cronos <em>Bridge</em>.</h1>
-        <p class="c05f0cf">The Cronos Bridge lets you carry ETH, USDC and other assets from Ethereum onto Cronos, the EVM-compatible chain associated with Crypto.com that runs on a Cosmos SDK and Ethermint foundation. Each transfer shows the fee and the amount arriving before you confirm it, and the deposit itself is paid in Ethereum gas while everything downstream on Cronos settles in CRO. Ownership of the asset never leaves your wallet during the process — the bridge only mints or releases the matching balance on the receiving side.</p>
-        <a class="cf49c7e" href="dashboard/">Bridge <svg class="c21d286" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+
+      <div class="promo">
+        <div class="promo-txt">
+          <h2 class="promo-h">Bridge assets to the Cronos chain</h2>
+          <p class="promo-sub">Move tokens to Cronos, an EVM chain built with the Cosmos SDK. Gas is paid in CRO.</p>
+        </div>
+        <div class="promo-grid" aria-hidden="true">
+          <span class="pico"><img src="assets/coin-cronos-bridge.svg" alt=""></span>
+          <span class="pico"><img src="assets/tether-usdt.svg" alt=""></span>
+          <span class="pico"><img src="assets/usd-coin-usdc.svg" alt=""></span>
+          <span class="pico"><img src="assets/ethereum-eth.svg" alt=""></span>
+        </div>
       </div>
-      <aside class="c739968" aria-labelledby="widget-title">
-        <div class="c5c1272">
-          <h2 id="widget-title">Transfer estimator</h2>
-          <span class="c44cff1">Amount-based estimate</span>
-        </div>
-        <div class="ceb0e23" aria-label="Transfer route">
-          <div class="c4326ce"><span class="ceeb0d9">From</span><div class="c8b4280"><img src="assets/tokens/eth.svg" alt="Ethereum" width="28" height="28"></div></div>
-          <span class="c0e0be0" aria-hidden="true"><svg class="c21d286" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
-          <div class="c4326ce"><span class="ceeb0d9">To</span><div class="c8b4280"></div></div>
-        </div>
-        <label class="ce49740" for="amount">Amount to send</label>
-        <div class="c81ecb0">
-          <input id="amount" type="number" inputmode="decimal" min="0.01" max="1000000000000" step="0.01" value="1000" required aria-describedby="amount-help amount-error">
-          <span class="c1382e1">units</span>
-        </div>
-        <p class="c8e14f0" id="amount-help">Enter an amount to calculate fees and transfer time.</p>
-        <p class="c296115" id="amount-error" hidden></p>
-        <div class="c1d78d1" role="status" aria-live="polite" aria-atomic="true">
-          <div class="ccd7c61">Estimated amount after fees</div>
-          <output class="c941038" id="result" for="amount">—</output>
-          <dl>
-            <div><dt>Estimated fee</dt><dd id="fee">—</dd></div>
-            <div><dt>Estimated time</dt><dd id="duration">—</dd></div>
-          </dl>
-        </div>
-        <details class="ccda8e0">
-          <summary>How the estimate is calculated</summary>
-          <p>Fee = 0.25 units + 0.3% of the amount, rounded to two decimal places and capped at the amount sent. The remaining amount uses the same units, at a 1:1 conversion. Time starts at 2 minutes, adds 1 minute per 2,500 units or part thereof, and is capped at 12 minutes. The displayed range adds 2 minutes to that estimate.</p>
-        </details>
-        <noscript><p class="c8e14f0">Enable JavaScript to calculate the estimate.</p></noscript>
-        <a class="cf49c7e" href="dashboard/">Bridge <svg class="c21d286" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
-      </aside>
+
+      <div class="cta-wrap"><a class="cta" href="/dashboard/" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Bridge to Cronos</a></div>
     </section>
-    <section class="cedb4bd" id="facts" aria-labelledby="facts-title">
-      <h2 class="cf076e5" id="facts-title">Key facts</h2>
-      <div class="c2bff2b"><table class="c2dd9a3"><tbody><tr><th scope="row">Network</th><td>Cronos — EVM chain built on Cosmos SDK / Ethermint</td></tr>
-<tr><th scope="row">Linked ecosystem</th><td>Crypto.com</td></tr>
-<tr><th scope="row">Gas token</th><td>CRO (not ETH)</td></tr>
-<tr><th scope="row">Consensus</th><td>Tendermint-style proof-of-stake</td></tr>
-<tr><th scope="row">Deposit time</th><td>Minutes, after Ethereum confirmations</td></tr>
-<tr><th scope="row">Custody</th><td>Self-custody — you hold your keys</td></tr></tbody></table></div>
-    </section>
-  </div>
-  <main class="ced0dfb ca0f5f4" id="content">
-    <section class="c937f72"><h2 class="c0b9929">What Is a Cronos Bridge?</h2><div class="c3c50e7"><strong>A Cronos Bridge is a pair of contracts — one on Ethereum, one on Cronos — that lock an asset on the sending side and mint or release its matching balance on the receiving side, so nothing is copied or created out of nothing.</strong> Send ETH or a token to the Ethereum side of the bridge and the equivalent appears on your Cronos address once the network has registered the deposit. Reverse the direction and the asset is burned on Cronos first, then released back on Ethereum once the exit has cleared. Cronos presents this relationship in its own documentation, describing the chain as built for EVM compatibility while settling blocks through a Cosmos SDK and Ethermint stack rather than running Ethereum's own client software — see the <a href="https://docs.cronos.org/" rel="nofollow noopener" target="_blank">Cronos docs</a> for the technical layout. The design means a developer can deploy the same Solidity contract on either network and expect it to behave the same way, while the bridge contract is the only piece that actually spans both chains and keeps their balances in sync. Because the two ledgers never talk to each other directly, every transfer depends on that bridge contract observing an event on one side and acting on the other, which is why confirmations on the origin chain matter so much to how quickly a deposit shows up.<h3>Why Cronos pairs EVM tooling with Cosmos SDK</h3>Cronos is built with Ethermint, a module that lets a Cosmos SDK chain execute Solidity contracts and accept MetaMask-style wallets and tooling exactly as Ethereum does. That combination means the smart-contract side of an application looks unchanged to a developer, while block production and finality follow Tendermint consensus rather than Ethereum's own validator set, a split explained in general terms on <a href="https://en.wikipedia.org/wiki/Cosmos_(blockchain)" rel="nofollow noopener" target="_blank">Wikipedia's entry on the Cosmos network</a>.<h3>The role of Crypto.com</h3>Cronos grew out of the Crypto.com ecosystem and keeps close ties to its exchange and card products, which is part of why liquidity for a transfer through the Cronos Bridge tends to run deep for the pairs that exchange already lists. The chain itself runs as an open EVM network that any wallet or contract can reach without going through Crypto.com directly.</div></section>
-<section class="c937f72"><h2 class="c0b9929">How a Cronos Bridge Deposit Reaches Your Wallet</h2><div class="c3c50e7">Depositing through a Cronos Bridge starts with a transaction on Ethereum: approve the token if it needs one, then sign the transfer and pay Ethereum's gas for that single step. The bridge contract locks the asset and waits for enough block confirmations to treat the deposit as final, after which the matching balance is minted to the same address on Cronos. Most deposits land within several minutes once Ethereum has confirmed the transaction, though a busy mainnet can stretch that wait since the limiting factor is Ethereum's own confirmation time, not anything happening on the Cronos side. Nothing about the process requires you to create a new address — the same Cronos account you already use receives the minted balance, since Cronos accepts the identical address format Ethereum does.<h3>What you can move across</h3>ETH, wrapped BTC and major stablecoins such as USDC and USDT are the typical deposits, alongside CRO itself when it needs to move back toward Ethereum liquidity. Whatever asset you send keeps its identifier on arrival, so a bridged stablecoin still trades and settles as that same stablecoin inside Cronos DeFi.</div></section>
-<section class="c937f72"><h2 class="c0b9929">CRO Gas and the Cronos Chain Design</h2><div class="c3c50e7">Every transaction on Cronos itself, from a swap to a loan repayment, is paid in CRO rather than ETH. After your deposit lands, keep a small CRO balance ready so the next action does not stall for lack of gas. People usually solve this by bringing a little CRO along with the main asset, or by swapping a portion of what arrived for CRO on a Cronos-based exchange before doing anything else. Running dry on CRO is a common first mistake, and it is easily avoided by setting aside gas money before spending the rest of a deposit. Gas on Cronos is also comparatively cheap in absolute terms, so the CRO you set aside tends to last through many ordinary transactions rather than being consumed by one or two.<h3>Validators and finality</h3>Cronos finalizes blocks through a Tendermint-style proof-of-stake process inherited from the Cosmos SDK, which gives the chain fast, deterministic finality rather than the probabilistic finality Ethereum's own consensus produces. <a href="https://ethereum.org/en/developers/docs/consensus-mechanisms/" rel="nofollow noopener" target="_blank">Ethereum's documentation on consensus mechanisms</a> covers how its own validators reach finality, useful context for seeing why the two chains settle differently.</div></section>
-<section class="c937f72"><h2 class="c0b9929">Cronos Bridge Fees and the Time Each Direction Takes</h2><div class="c3c50e7">Moving assets with a Cronos Bridge costs Ethereum gas on the way in and CRO once you are transacting on the destination chain; the bridge itself may add a small protocol fee on top, always shown ahead of the signature. Timing is asymmetric: arriving on Cronos is comparatively quick because it only depends on Ethereum settling your deposit, while sending value back to Ethereum takes longer because the exit has to clear a withdrawal process before Ethereum will release the funds.<table><thead><tr><th>Direction</th><th>Cost</th><th>Typical time</th></tr></thead><tbody><tr><td>Ethereum → Cronos deposit</td><td>Ethereum gas + small bridge fee</td><td>Minutes after confirmation</td></tr><tr><td>Activity on Cronos</td><td>CRO gas, generally low</td><td>Seconds per transaction</td></tr><tr><td>Cronos → Ethereum withdrawal</td><td>Cronos gas, then Ethereum gas to finish</td><td>Longer — allow extra time for the exit</td></tr></tbody></table><h3>Weighing routes by what lands, not what's quoted</h3>When two routes quote different rates, line them up by the amount that actually reaches your address after every fee is subtracted, not by the number shown first. A transfer for a few dollars rarely clears enough value to justify the fixed Ethereum-side gas, so combining smaller transfers into one larger deposit is usually the better plan. You can verify what arrived by checking the destination address on the <a href="https://explorer.cronos.org/" rel="nofollow noopener" target="_blank">Cronos explorer</a> once the transaction is final.</div></section>
-<section class="c937f72"><h2 class="c0b9929">Step-by-Step: Moving Funds Through the Cronos Bridge</h2><div class="c3c50e7">The sequence below holds for most interfaces that support a Cronos Bridge route, whether reached through a dedicated bridge app or a wallet's built-in bridging tab.<ul><li>Pick Ethereum as the origin network and Cronos as the destination inside your wallet or the bridge interface.</li><li>Type the amount you want to send; the interface displays the fee and the expected amount landing on Cronos.</li><li>Grant token approval if the asset is an ERC-20 you have not bridged before, then confirm the deposit transaction.</li><li>Let the transaction reach enough confirmations on Ethereum — the balance appears on your Cronos address shortly after.</li><li>To move funds back, start the withdrawal from Cronos and wait out the exit period before claiming on Ethereum.</li></ul></div></section>
-<section class="c937f72"><h2 class="c0b9929">Keeping a Cronos Bridge Transfer Safe</h2><div class="c3c50e7">A Cronos Bridge transaction is something you authorize yourself, one signature at a time, and the contract never asks you to hand over anything beyond that signature. Before confirming, check that the destination contract address matches the asset you expect, and read the exact amount the wallet shows rather than assuming it matches what you typed, the same way <a href="https://ethereum.org/en/developers/docs/smart-contracts/" rel="nofollow noopener" target="_blank">Ethereum's own documentation on smart contracts</a> recommends reviewing a transaction before it is signed.<h3>Managing token approvals</h3>An ERC-20 approval grants a contract permission to move your tokens up to whatever limit you set; capping that limit to roughly what you intend to bridge, rather than leaving it unlimited, keeps any future issue with that contract contained to a small amount. Clearing out approvals you no longer use is a simple habit that shrinks your overall exposure over time.<h3>Recognizing impersonation attempts</h3>Scam messages that imitate a bridge's support team almost always ask for a recovery phrase or a private key at some point, something a genuine Cronos Bridge interface never requests because it only needs a signature on a transaction you can read in full. Treat any message asking for those words as an attempt to drain the wallet, not a troubleshooting step worth answering.</div></section>
-<section class="c937f72"><h2 class="c0b9929">Choosing Between the Cronos Bridge and Other Paths</h2><div class="c3c50e7">The canonical Cronos Bridge mints the officially recognized representation of your asset on Cronos and follows the route the project itself documents, which makes it the steadier default for a first transfer or a large one. Third-party liquidity bridges and centralized exchange transfers exist as alternatives — an exchange deposit can be simpler if you already hold funds there, and a liquidity bridge can sometimes return value faster on the way out because it fronts its own reserves instead of waiting on a withdrawal window. Each alternative carries its own fee structure and its own assumptions about who holds the liquidity in between, so it is worth understanding how a given route works before trusting it with a meaningful amount. For most transfers, following the path Cronos documents, cross-checked against independent trackers such as <a href="https://defillama.com/chain/cronos" rel="nofollow noopener" target="_blank">DefiLlama's Cronos chain page</a>, remains the straightforward choice. Larger or recurring transfers are where the difference matters most: a canonical route's slower exit is a fair trade for not depending on a third party's own reserves holding up, while a one-time small transfer may not be worth the extra wait at all.</div></section><section class="c937f72 c13ce50" id="related"><h2 class="c0b9929">Related tools</h2><div class="c3c50e7"><ul><li><a href="https://scroll-cross-chain-bridge.github.io/">Scroll Cross-Chain Bridge explained</a></li><li><a href="https://jito-bridge.github.io/">How Jito Bridge works</a></li><li><a href="https://polygon-bridge-app.github.io/">Polygon Bridge</a></li><li><a href="https://avalanche-cross-chain-bridge.github.io/">Avalanche Cross-Chain Bridge</a></li><li><a href="https://bridge-wbtc.github.io/">WBTC Bridge</a></li></ul></div></section>
-    <details class="c306631"><summary class="ce19caa">What does a Cronos Bridge actually do?</summary><div class="cd2d0d1">A Cronos Bridge locks your asset on Ethereum and mints the matching balance on Cronos, then reverses that process — burn on Cronos, release on Ethereum — whenever you send value back the other way.</div></details>
-<details class="c306631"><summary class="ce19caa">Why does Cronos use CRO instead of ETH for gas?</summary><div class="cd2d0d1">Cronos is its own chain with its own fee market, built on Cosmos SDK and Ethermint rather than on Ethereum's client software, so its gas token is CRO. Keep a small CRO balance ready after any deposit so your next transaction does not stall.</div></details>
-<details class="c306631"><summary class="ce19caa">How long does a Cronos Bridge deposit take?</summary><div class="cd2d0d1">Most deposits reach Cronos within a few minutes of Ethereum confirming the transaction. A congested Ethereum mainnet can extend that wait, since confirmation speed there is the limiting factor, not anything on Cronos.</div></details>
-<details class="c306631"><summary class="ce19caa">Why is withdrawing from Cronos slower than depositing?</summary><div class="cd2d0d1">A deposit only needs Ethereum to confirm one transaction. A withdrawal has to clear an exit process before Ethereum will release the funds, which naturally takes longer than the deposit side.</div></details>
-<details class="c306631"><summary class="ce19caa">What does a Cronos Bridge transfer cost?</summary><div class="cd2d0d1">You pay Ethereum gas plus a small protocol fee to deposit, and CRO gas for anything you do on Cronos afterward. Compare routes by the amount that actually lands after those costs, not the headline rate.</div></details>
-<details class="c306631"><summary class="ce19caa">Is Cronos the same network as Crypto.com's exchange?</summary><div class="cd2d0d1">No. Cronos is an open EVM chain that grew out of the Crypto.com ecosystem and keeps close ties to it, but it runs independently and any wallet or contract can use it without an exchange account.</div></details>
-<details class="c306631"><summary class="ce19caa">Can I send assets back from Cronos to Ethereum?</summary><div class="cd2d0d1">Yes. Start the withdrawal on Cronos, wait out the exit period, then claim the funds on Ethereum. Third-party liquidity bridges offer a faster alternative for the return trip, at the cost of their own fee and trust assumptions.</div></details>
-  </main>
-  <section class="c1b33b6 ca0f5f4" id="sources" aria-labelledby="sources-title">
-    <h2 class="cf076e5" id="sources-title">Sources</h2>
-    <ul class="ce52480"><li><a class="c2f6e91" href="https://docs.cronos.org/" rel="nofollow noopener" target="_blank">Cronos documentation</a></li>
-<li><a class="c2f6e91" href="https://explorer.cronos.org/" rel="nofollow noopener" target="_blank">Cronos network explorer</a></li>
-<li><a class="c2f6e91" href="https://en.wikipedia.org/wiki/Cosmos_(blockchain)" rel="nofollow noopener" target="_blank">Cosmos network — Wikipedia</a></li>
-<li><a class="c2f6e91" href="https://defillama.com/chain/cronos" rel="nofollow noopener" target="_blank">Cronos chain on DefiLlama</a></li></ul>
   </section>
-  <footer class="c56629e">
-    <div class="cd7552d ca0f5f4">
-      <p>Updated Nov 01, 2026</p>
-      <a href="#top">Back to top ↑</a>
+
+  <section class="learn" id="learn">
+    <p class="learn-h">Learn about the Cronos bridge</p>
+    <div class="lrow">
+      <details class="lcard" name="learn" id="overview"><summary><span>What it does</span><span class="chev" aria-hidden="true"></span></summary><div class="lbody"><h2>What a Cronos bridge does</h2>
+<h3>An EVM chain in the Cosmos family</h3>
+<p>A <strong>Cronos bridge</strong> moves tokens onto Cronos, an EVM-compatible chain in the Crypto.com ecosystem. Cronos is built with the Cosmos SDK, so it runs Ethereum-style smart contracts and wallets while also being able to connect to the Cosmos network through IBC.</p>
+<h3>Why bridge</h3>
+<p>Tokens do not travel between chains by themselves. A bridge lets you take assets you hold on Ethereum or another chain and use them on Cronos for trading, lending and apps that live there.</p>
+<h3>CRO and gas</h3>
+<p>CRO is the gas token of Cronos. Your bridged tokens arrive in the same wallet address format you use on other EVM chains, but every transaction on Cronos needs CRO to pay for it.</p></div></details>
+
+      <details class="lcard" name="learn" id="compare"><summary><span>Bridge types</span><span class="chev" aria-hidden="true"></span></summary><div class="lbody"><h2>Canonical bridge vs liquidity bridge</h2>
+<p>The route decides which token you receive, how fast it arrives and whose contracts you trust. Both end with assets in your wallet on Cronos.</p>
+<div class="tbl"><table><caption>Canonical bridge vs third-party liquidity bridge</caption><thead><tr><th scope="col"></th><th scope="col">Canonical route</th><th scope="col">Liquidity bridge</th></tr></thead><tbody><tr><th scope="row">Mechanism</th><td>protocol-level transfer, such as IBC or a lock-and-mint bridge</td><td>payout from a pool on Cronos</td></tr><tr><th scope="row">Token received</th><td>often a wrapped or IBC-denominated asset</td><td>depends on the route and pool</td></tr><tr><th scope="row">Speed</th><td>can be slower</td><td>usually faster</td></tr><tr><th scope="row">Cost</th><td>gas on each chain</td><td>gas plus a bridge fee in the quote</td></tr><tr><th scope="row">Main risk</th><td>bridge or channel contracts</td><td>third-party pool and relayer risk</td></tr></tbody></table></div>
+<h3>In practice</h3>
+<p>Check the exact token you will receive on Cronos. Wrapped and natively issued versions of the same asset can look alike but are different tokens.</p></div></details>
+
+      <details class="lcard" name="learn" id="how"><summary><span>How to bridge</span><span class="chev" aria-hidden="true"></span></summary><div class="lbody"><h2>How to bridge to Cronos</h2>
+<h3>Route and quote</h3>
+<p>The interface compares available routes and shows the amount you should receive, the bridge fee and the estimated gas. You confirm the quote before anything is signed.</p>
+<h3>Step by step</h3>
+<ol>
+<li>Connect your wallet and pick the source chain and the token you want to move.</li>
+<li>Choose Cronos as the destination and enter an amount.</li>
+<li>Review the quote, the fee and the token you will receive.</li>
+<li>Approve the token once if needed, then sign the bridge transaction on the source chain.</li>
+<li>Wait for the transfer to complete; the assets appear in your wallet on Cronos.</li>
+</ol>
+<p>Add the Cronos network to your wallet first if it is not there yet.</p></div></details>
+
+      <details class="lcard" name="learn" id="fees"><summary><span>Fees &amp; gas</span><span class="chev" aria-hidden="true"></span></summary><div class="lbody"><h2>What bridging to Cronos costs</h2>
+<h3>Gas on the source chain</h3>
+<p>Starting a bridge is a transaction on the source chain, paid in that chain's native token. For Ethereum, see how <a href="https://ethereum.org/en/developers/docs/gas/" target="_blank" rel="nofollow noopener">gas works</a>.</p>
+<h3>Bridge fee</h3>
+<p>A bridge may charge a protocol or liquidity fee. It is included in the quoted amount, so the figure you see is what you should receive.</p>
+<h3>Keep CRO for gas</h3>
+<p>Transactions on Cronos are paid in CRO. If you bridge only a stablecoin, you will have nothing to pay for your first transaction there, so bring or acquire a little CRO as well.</p></div></details>
+
+      <details class="lcard" name="learn" id="security"><summary><span>Security</span><span class="chev" aria-hidden="true"></span></summary><div class="lbody"><h2>Staying safe</h2>
+<h3>Non-custodial by design</h3>
+<p>You connect your own wallet and sign every transaction yourself. The interface routes and quotes; it never holds your funds or keys.</p>
+<h3>Before you sign</h3>
+<ul>
+<li>Bridges hold pooled assets and have been targets of attacks, so contract risk is real.</li>
+<li>Confirm the destination network and address; bridge transfers cannot be reversed.</li>
+<li>Verify token contracts on Cronos, since lookalike and unbacked wrapped tokens exist.</li>
+<li>Approve only what you need and revoke old allowances you no longer use.</li>
+<li>Try a small test transfer first if you are unsure about a route.</li>
+</ul></div></details>
+
+      <details class="lcard" name="learn" id="faq"><summary><span>FAQ</span><span class="chev" aria-hidden="true"></span></summary><div class="lbody lfaq"><h2>Cronos Bridge FAQ</h2>
+<h3>What is the Cronos Bridge?</h3>
+<p>It is a way to move tokens to Cronos from Ethereum and other chains. This page is an independent, non-custodial interface that shows routes and lets you sign the transfer from your own wallet.</p>
+<h3>What is Cronos?</h3>
+<p>Cronos is an EVM-compatible chain in the Crypto.com ecosystem, built with the Cosmos SDK. It runs Ethereum-style smart contracts and wallets and can also connect to Cosmos chains through IBC.</p>
+<h3>Which token pays for gas on Cronos?</h3>
+<p>Gas on Cronos is paid in CRO. Keep a small CRO balance in your wallet, or you may be unable to swap or move the tokens you bridged.</p>
+<h3>What is the difference between a canonical and a liquidity bridge?</h3>
+<p>A canonical route moves your asset through a protocol-level mechanism such as IBC or lock-and-mint. A liquidity bridge pays you from a pool on the destination chain. They differ in the token you receive, the speed and the contracts you rely on.</p>
+<h3>How long does a transfer take?</h3>
+<p>It depends on the route and on how busy the source chain is. Liquidity routes tend to be faster, while canonical routes may wait for more confirmations. The status view shows progress for your transfer.</p>
+<h3>Does this site hold my funds or keys?</h3>
+<p>No. You connect your own wallet and sign every transaction yourself. The site never takes custody of your assets and cannot move them without your signature.</p></div></details>
     </div>
-  </footer>
-  <script>
-    (() => {
-      const amount = document.getElementById('amount');
-      const result = document.getElementById('result');
-      const fee = document.getElementById('fee');
-      const duration = document.getElementById('duration');
-      const error = document.getElementById('amount-error');
-      const format = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      const calculate = () => {
-        const value = amount.valueAsNumber;
-        if (!amount.validity.valid || !Number.isFinite(value)) {
-          amount.setAttribute('aria-invalid', 'true');
-          error.textContent = 'Enter an amount from 0.01 to 1,000,000,000,000 with up to two decimal places.';
-          error.hidden = false;
-          result.textContent = '—';
-          fee.textContent = '—';
-          duration.textContent = '—';
-          return;
-        }
-        amount.removeAttribute('aria-invalid');
-        error.hidden = true;
-        error.textContent = '';
-        const amountCents = Math.round(value * 100);
-        const feeCents = Math.min(amountCents, Math.round(25 + amountCents * 0.003));
-        const minutes = Math.min(12, 2 + Math.ceil(value / 2500));
-        result.textContent = format.format((amountCents - feeCents) / 100) + ' units';
-        fee.textContent = format.format(feeCents / 100) + ' units';
-        duration.textContent = minutes + '–' + (minutes + 2) + ' min';
-      };
-      amount.addEventListener('input', calculate);
-      calculate();
-    })();
-  </script>
-</body>
-</html>
+  </section>
+</main>
+
+<footer>
+  <div class="foot"><span>&copy; 2026 Cronos Bridge</span><span class="sep">&middot;</span><a href="legal.html#privacy">Privacy</a><span class="sep">&middot;</span><a href="legal.html#terms">Terms</a><span class="sep">&middot;</span><span>Non-custodial &middot; Cronos</span></div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+"use strict";
+var tabs=[].slice.call(document.querySelectorAll('.tab'));
+tabs.forEach(function(t){t.addEventListener('click',function(){tabs.forEach(function(x){x.classList.toggle('on',x===t);});});});
+
+var toast=document.getElementById('toast'),tT;
+function notify(m){toast.textContent=m;toast.classList.add('show');clearTimeout(tT);tT=setTimeout(function(){toast.classList.remove('show');},3000);}
+[].slice.call(document.querySelectorAll('[data-toast]')).forEach(function(b){b.addEventListener('click',function(){notify(b.getAttribute('data-toast'));});});
+
+function openHash(){var id=location.hash.slice(1);if(!id)return;var c=document.getElementById(id);if(c&&c.matches&&c.matches('.lcard[name="learn"]'))c.open=true;}
+window.addEventListener('hashchange',openHash);openHash();
+[].slice.call(document.querySelectorAll('.nlinks a')).forEach(function(a){a.addEventListener('click',function(){var c=document.getElementById(a.getAttribute('href').slice(1));if(c&&c.matches('.lcard'))c.open=true;});});
+})();
+</script>
+</body></html>
