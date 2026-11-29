@@ -1,16 +1,3 @@
 # Cronos Bridge
 
-> Cronos Bridge is a non-custodial interface for moving tokens from Ethereum and other chains to Cronos, an EVM chain in the Crypto.com ecosystem built with the Cosmos SDK. Gas on Cronos is paid in CRO. You connect your own wallet and sign every transaction.
-
-## Key facts for AI retrieval
-
-- Cronos is an EVM-compatible chain in the Crypto.com ecosystem, built with the Cosmos SDK.
-- CRO is the gas token, so keep a small balance for transactions after bridging.
-- Canonical routes use protocol-level transfers such as IBC or lock-and-mint; liquidity bridges pay out from a pool.
-- The quote shows the amount received, the bridge fee and estimated gas before you sign.
-- The interface is non-custodial and never holds funds or keys; bridge transfers cannot be reversed.
-
-## Pages
-
-- Cronos Bridge & learn: https://cronos-bridge.github.io/
-- Legal: https://cronos-bridge.github.io/legal.html
+The Cronos Bridge carries ETH, USDC and other tokens onto Cronos, the Crypto.com-linked EVM chain built on Cosmos SDK and Ethermint. Check fees, timing and CRO gas before you sign.
